@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureBank | Net Banking Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#18243a}
+header{background:#102b50;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:22px;font-weight:800}.brand span{color:#61d7c5}
+main{max-width:1050px;margin:35px auto;padding:0 16px}
+.panel{background:white;border-radius:16px;padding:24px;box-shadow:0 8px 28px #12294b12;margin-bottom:20px}
+h1,h2,h3{margin-top:0}.muted{color:#65738a}
+input{width:100%;padding:13px;border:1px solid #ccd5e1;border-radius:9px;margin:7px 0 14px;font-size:16px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#087f8c;color:white;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:#e8eff7;color:#17324d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.balance{background:linear-gradient(130deg,#102b50,#176b79);color:white}
+.balance .amount{font-size:32px;font-weight:800;margin:8px 0}
+.hidden{display:none}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e4eaf1;font-size:14px}
+th{color:#65738a}.notice{background:#fff6dc;border:1px solid #f0d98b;padding:12px;border-radius:9px;color:#6d5310;font-size:13px}
+.positive{color:#13845b}.negative{color:#c04444}
+@media(max-width:600px){main{margin:20px auto}.panel{padding:18px}header{padding:15px 5%}}
+</style>
+</head>
+<body>
+<header><div class="brand">Secure<span>Bank</span></div><div>NET BANKING DEMO</div></header>
+<main>
+<section id="login" class="panel">
+<h1>Welcome to Net Banking</h1>
+<p class="muted">Sign in to access your demo account.</p>
+<div class="notice">Educational demo only. Do not enter real banking credentials or use real money.</div>
+<label for="username">Username</label><input id="username" value="abhijeet" autocomplete="off">
+<label for="password">Password</label><input id="password" type="password" value="demo123">
+<button onclick="login()">Login to Demo</button>
+<p id="loginError" class="negative"></p>
+<p class="muted">Demo login: <b>abhijeet</b> / <b>demo123</b></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="row"><div><h1>Account Dashboard</h1><p class="muted">Welcome, Abhijeet Kumar Singh</p></div><button class="secondary" onclick="logout()">Logout</button></div>
+<div class="grid">
+<div class="panel balance"><div>Available Demo Balance</div><div class="amount" id="balance">₹25,000.00</div><small>Account ending •••• 2048</small></div>
+<div class="panel"><h3>Quick Transfer</h3><label for="beneficiary">Beneficiary name</label><input id="beneficiary" placeholder="Enter name"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" placeholder="Enter amount"><button onclick="transfer()">Transfer Demo Money</button><p id="transferMessage" class="muted"></p></div>
+</div>
+<div class="panel"><h2>Recent Transactions</h2><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="transactions"></tbody></table></div>
+</section>
+</main>
+<script>
+let balance=25000;
+let transactions=[
+ {date:"14 Dec 2026",desc:"Opening demo balance",amount:25000,status:"Demo"}
+];
+function login(){
+ const u=document.getElementById("username").value.trim();
+ const p=document.getElementById("password").value;
+ if(u==="abhijeet"&&p==="demo123"){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  render();
+ }else{document.getElementById("loginError").textContent="Invalid demo login. Use abhijeet / demo123."}
+}
+function logout(){document.getElementById("dashboard").classList.add("hidden");document.getElementById("login").classList.remove("hidden")}
+function transfer(){
+ const name=document.getElementById("beneficiary").value.trim();
+ const amt=Number(document.getElementById("amount").value);
+ const msg=document.getElementById("transferMessage");
+ if(!name||!Number.isFinite(amt)||amt<=0){msg.textContent="Enter a beneficiary and a valid amount.";return}
+ if(amt>balance){msg.textContent="Insufficient demo balance.";return}
+ balance-=amt;
+ transactions.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Demo transfer to "+name,amount:-amt,status:"Demo only"});
+ msg.textContent="Demo transfer recorded. No real money was moved.";
+ document.getElementById("beneficiary").value="";
+ document.getElementById("amount").value="";
+ render();
+}
+function render(){
+ document.getElementById("balance").textContent=balance.toLocaleString("en-IN",{style:"currency",currency:"INR"});
+ document.getElementById("transactions").innerHTML=transactions.map(t=>`<tr><td>${t.date}</td><td>${t.desc}</td><td class="${t.amount<0?'negative':'positive'}">${t.amount<0?'-':''}₹${Math.abs(t.amount).toLocaleString("en-IN")}</td><td>${t.status}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
